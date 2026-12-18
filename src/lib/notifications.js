@@ -92,6 +92,10 @@ const RULES = [
   ['post', /^\/orgs\/\d+\/jobs\/\d+\/close$/, () => 'Job closed — it no longer appears on the job board'],
   ['post', /^\/orgs\/\d+\/jobs\/\d+\/assignments$/, () => 'Hiring manager assigned'],
   ['delete', /^\/orgs\/\d+\/jobs\/\d+\/assignments\/\d+$/, () => 'Hiring manager removed from the job'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/assessments\/refresh$/, (d) =>
+    (d?.updated ? `Updated ${d.updated} ${d.updated === 1 ? 'result' : 'results'} to the current requirements` : 'All results are already up to date')],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate shortlisted'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate moved back to review'],
 
   // ── Profile sharing ──────────────────────────────────────────────────────
   ['post', /^\/sharing\/preview$/, () => null],

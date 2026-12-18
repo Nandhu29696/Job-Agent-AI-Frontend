@@ -200,7 +200,19 @@ export const orgsApi = {
   closeJob: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/close`),
   assignManager: (id, jobId, userId) => post(`/orgs/${id}/jobs/${jobId}/assignments`, { user_id: userId }),
   unassignManager: (id, jobId, userId) => del(`/orgs/${id}/jobs/${jobId}/assignments/${userId}`),
-  candidates: (id, jobId) => get(`/orgs/${id}/jobs/${jobId}/candidates`),
+  // Filters only narrow the view; repeated `skill` params, as FastAPI expects
+  candidates: (id, jobId, filters = {}) => {
+    const q = new URLSearchParams()
+    Object.entries(filters).forEach(([k, v]) => {
+      if (Array.isArray(v)) v.forEach((x) => q.append(k, x))
+      else if (v !== '' && v != null && v !== false) q.append(k, v)
+    })
+    const qs = q.toString()
+    return get(`/orgs/${id}/jobs/${jobId}/candidates${qs ? `?${qs}` : ''}`)
+  },
+  refreshAssessments: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/assessments/refresh`),
+  shortlist: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
+  undoShortlist: (id, jobId, candidacyId) => del(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
   candidate: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}`),
   // The invitation token travels in the request body, never in an API URL
   previewInvite: (token) => post('/orgs/invites/preview', { token }),

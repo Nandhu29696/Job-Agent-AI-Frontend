@@ -182,6 +182,8 @@ const ACTION_LABEL = {
   'job.manager_unassigned': 'Removed a hiring manager from a job',
   'consent.granted': 'Shared their profile for a job',
   'consent.withdrawn': 'Stopped sharing their profile',
+  'candidacy.shortlisted': 'Shortlisted a candidate',
+  'candidacy.unshortlisted': 'Moved a candidate back to review',
 }
 
 function describe(entry) {
@@ -201,6 +203,7 @@ function describe(entry) {
     case 'job.created': case 'job.published': case 'job.closed': return d.title || ''
     case 'job.updated': return (d.fields || []).map((f) => f.replace(/_/g, ' ')).join(', ')
     case 'consent.granted': return d.replaced ? 'Replaced their earlier shared profile' : ''
+    case 'candidacy.shortlisted': return d.fit_score != null ? `Job fit ${d.fit_score}, ATS ${d.ats_score}${d.result_was_stale ? ' (out-of-date result)' : ''}` : ''
     default: return ''
   }
 }
