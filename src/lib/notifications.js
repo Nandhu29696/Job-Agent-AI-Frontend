@@ -86,6 +86,12 @@ const RULES = [
   ['delete', /^\/orgs\/\d+\/invites\/\d+$/, () => 'Invitation revoked'],
   ['post', /^\/orgs\/invites\/preview$/, () => null],
   ['post', /^\/orgs\/invites\/accept$/, (d) => `You joined ${d?.name || 'the organization'}`],
+  ['post', /^\/orgs\/\d+\/jobs$/, () => 'Draft job created'],
+  ['patch', /^\/orgs\/\d+\/jobs\/\d+$/, () => 'Job saved'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/publish$/, () => 'Job published — candidates can now find it'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/close$/, () => 'Job closed — it no longer appears on the job board'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/assignments$/, () => 'Hiring manager assigned'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/assignments\/\d+$/, () => 'Hiring manager removed from the job'],
 
   // ── Admin ────────────────────────────────────────────────────────────────
   ['patch', /^\/admin\/organizations\/\d+$/, (d) => (d?.is_active ? 'Organization reactivated' : 'Organization deactivated')],

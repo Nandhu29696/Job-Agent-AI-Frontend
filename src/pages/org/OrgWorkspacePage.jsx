@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ChevronLeft, ChevronRight, History, Mail, Pencil, Users, X } from 'lucide-react'
+import { ArrowLeft, Briefcase, ChevronLeft, ChevronRight, History, Mail, Pencil, Users, X } from 'lucide-react'
 import { orgsApi } from '../../api/client'
 import { formatDate, timeAgo } from '../../lib/utils'
 import { notifyError } from '../../lib/notify'
 import { useAuthStore } from '../../store/authStore'
 import { Alert, Button, Field, Modal, PageLoader, Tabs } from '../../components/ui'
 import { ROLE_LABEL, RoleBadge, canManageMembers } from './orgShared'
+import { OrgJobsPanel } from './OrgJobs'
 
 // ── Header ───────────────────────────────────────────────────────────────────
 
@@ -173,6 +174,12 @@ const ACTION_LABEL = {
   'member.joined': 'Joined the organization',
   'member.updated': 'Changed a membership',
   'admin.org_update': 'Platform admin changed the organization status',
+  'job.created': 'Created a job draft',
+  'job.updated': 'Edited a job',
+  'job.published': 'Published a job',
+  'job.closed': 'Closed a job',
+  'job.manager_assigned': 'Assigned a hiring manager',
+  'job.manager_unassigned': 'Removed a hiring manager from a job',
 }
 
 function describe(entry) {
@@ -189,6 +196,8 @@ function describe(entry) {
       return parts.join(', ')
     }
     case 'admin.org_update': return d.is_active ? 'reactivated' : 'deactivated'
+    case 'job.created': case 'job.published': case 'job.closed': return d.title || ''
+    case 'job.updated': return (d.fields || []).map((f) => f.replace(/_/g, ' ')).join(', ')
     default: return ''
   }
 }
@@ -241,7 +250,7 @@ function Unavailable({ error }) {
 
 export default function OrgWorkspacePage() {
   const { orgId } = useParams()
-  const [tab, setTab] = useState('members')
+  const [tab, setTab] = useState('jobs')
   const [renaming, setRenaming] = useState(false)
   const { data: org, isLoading, error } = useQuery({
     queryKey: ['org', orgId], queryFn: () => orgsApi.get(orgId), retry: false,
@@ -266,21 +275,25 @@ export default function OrgWorkspacePage() {
       {canManageMembers(org) ? (
         <>
           <Tabs value={tab} onChange={setTab} className="w-fit" tabs={[
+            { value: 'jobs', label: 'Jobs', icon: Briefcase },
             { value: 'members', label: 'Members', icon: Users },
             { value: 'activity', label: 'Activity', icon: History },
           ]} />
-          {tab === 'members' ? (
+          {tab === 'jobs' && <OrgJobsPanel org={org} />}
+          {tab === 'members' && (
             <div className="space-y-4">
               <InviteForm org={org} />
               <PendingInvites org={org} />
               <MembersTable org={org} />
             </div>
-          ) : <ActivityLog org={org} />}
+          )}
+          {tab === 'activity' && <ActivityLog org={org} />}
         </>
       ) : (
-        <Alert type="info">
-          You&apos;re a hiring manager in {org.name}. Jobs and candidates that HR assigns to you will appear here.
-        </Alert>
+        <div className="space-y-4">
+          <Alert type="info">You&apos;re a hiring manager in {org.name}. You can see the jobs HR has assigned to you.</Alert>
+          <OrgJobsPanel org={org} />
+        </div>
       )}
       {renaming && <RenameModal org={org} open onClose={() => setRenaming(false)} />}
     </div>

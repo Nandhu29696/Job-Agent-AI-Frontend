@@ -120,6 +120,26 @@ export default function JobDetailPage() {
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">{job.description}</p>
         </div>
       )}
+      {(job.required_skills?.length > 0 || job.preferred_skills?.length > 0 || job.min_experience_years != null) && (
+        <div className="card space-y-3">
+          <h2 className="font-semibold">Skills and experience</h2>
+          {job.required_skills?.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide muted">Required</p>
+              <div className="flex flex-wrap gap-1.5">{job.required_skills.map((s) => <span key={s} className="badge bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300">{s}</span>)}</div>
+            </div>
+          )}
+          {job.preferred_skills?.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-xs font-medium uppercase tracking-wide muted">Nice to have</p>
+              <div className="flex flex-wrap gap-1.5">{job.preferred_skills.map((s) => <span key={s} className="badge bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{s}</span>)}</div>
+            </div>
+          )}
+          {job.min_experience_years != null && (
+            <p className="text-sm">At least <b>{job.min_experience_years}</b> {job.min_experience_years === 1 ? 'year' : 'years'} of experience</p>
+          )}
+        </div>
+      )}
       {job.requirements && (
         <div className="card">
           <h2 className="mb-3 font-semibold">Requirements</h2>
