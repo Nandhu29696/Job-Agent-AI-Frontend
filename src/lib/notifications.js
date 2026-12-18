@@ -96,11 +96,21 @@ const RULES = [
     (d?.updated ? `Updated ${d.updated} ${d.updated === 1 ? 'result' : 'results'} to the current requirements` : 'All results are already up to date')],
   ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate shortlisted'],
   ['delete', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate moved back to review'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview$/, () => 'Interview invitation sent'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview$/, () => 'Interview invitation cancelled'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview\/evaluation\/retry$/, (d) =>
+    (d?.evaluation?.status === 'ok' ? 'AI feedback is ready' : 'AI feedback is still unavailable — you can review the answers yourself or try again later')],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview\/review$/, () => 'Interview marked as reviewed'],
 
   // ── Profile sharing ──────────────────────────────────────────────────────
   ['post', /^\/sharing\/preview$/, () => null],
   ['post', /^\/sharing\/$/, (d) => ({ message: `Profile shared with ${d?.company || 'the employer'}`, action: { to: '/shares', label: 'Manage' } })],
   ['post', /^\/sharing\/\d+\/withdraw$/, (d) => `You stopped sharing with ${d?.company || 'the employer'} — they can no longer see your profile`],
+
+  // ── Interviews (candidate) ───────────────────────────────────────────────
+  ['post', /^\/interviews\/\d+\/start$/, () => null],
+  ['put', /^\/interviews\/\d+\/answers\/[\w-]+$/, () => null], // autosave stays quiet
+  ['post', /^\/interviews\/\d+\/finish$/, () => 'Interview submitted — thank you! The hiring team will be in touch.'],
 
   // ── Admin ────────────────────────────────────────────────────────────────
   ['patch', /^\/admin\/organizations\/\d+$/, (d) => (d?.is_active ? 'Organization reactivated' : 'Organization deactivated')],

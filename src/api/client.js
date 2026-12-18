@@ -213,6 +213,11 @@ export const orgsApi = {
   refreshAssessments: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/assessments/refresh`),
   shortlist: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
   undoShortlist: (id, jobId, candidacyId) => del(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
+  interview: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  inviteInterview: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  cancelInterview: (id, jobId, candidacyId) => del(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  retryEvaluation: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview/evaluation/retry`),
+  reviewInterview: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview/review`),
   candidate: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}`),
   // The invitation token travels in the request body, never in an API URL
   previewInvite: (token) => post('/orgs/invites/preview', { token }),
@@ -226,6 +231,15 @@ export const sharingApi = {
   mine: () => get('/sharing/'),
   get: (id) => get(`/sharing/${id}`),
   withdraw: (id) => post(`/sharing/${id}/withdraw`),
+}
+
+// The candidate's own L1 interviews; the AI evaluation is never returned here
+export const interviewsApi = {
+  list: () => get('/interviews/'),
+  get: (id) => get(`/interviews/${id}`),
+  start: (id, version) => post(`/interviews/${id}/start`, { accept_disclosure: true, disclosure_version: version }),
+  answer: (id, questionId, text) => put(`/interviews/${id}/answers/${questionId}`, { text }),
+  finish: (id) => post(`/interviews/${id}/finish`),
 }
 
 export const adminApi = {

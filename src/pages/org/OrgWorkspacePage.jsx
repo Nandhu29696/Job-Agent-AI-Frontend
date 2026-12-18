@@ -184,6 +184,12 @@ const ACTION_LABEL = {
   'consent.withdrawn': 'Stopped sharing their profile',
   'candidacy.shortlisted': 'Shortlisted a candidate',
   'candidacy.unshortlisted': 'Moved a candidate back to review',
+  'interview.invited': 'Invited a candidate to an interview',
+  'interview.cancelled': 'Cancelled an interview invitation',
+  'interview.started': 'Started their interview',
+  'interview.completed': 'Submitted their interview',
+  'interview.evaluation_retried': 'Retried the AI feedback for an interview',
+  'interview.reviewed': 'Marked an interview as reviewed',
 }
 
 function describe(entry) {

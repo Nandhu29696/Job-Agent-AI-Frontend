@@ -78,6 +78,9 @@ export default function SharesPage() {
                 </p>
               </div>
               <ShareStatus status={s.status} />
+              {['interview_invited', 'interview_in_progress'].includes(s.status) && (
+                <Link to="/interviews" className="btn-primary px-3 py-1.5 text-sm">Go to interview</Link>
+              )}
               {s.active && (
                 <div className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => setViewing(s.id)}><Eye size={14} /> View</Button>

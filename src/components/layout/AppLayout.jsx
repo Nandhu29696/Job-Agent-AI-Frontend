@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Bot, FileText, LayoutTemplate, Gauge, Mail, Briefcase, KanbanSquare, CreditCard,
   UserCircle, Shield, Users, ScrollText, Settings, Wallet, Menu, X, LogOut, Crown, Sparkles, ChevronDown,
-  BriefcaseBusiness, Building2, Share2,
+  BriefcaseBusiness, Building2, Share2, MessagesSquare,
 } from 'lucide-react'
 import { authApi, orgsApi } from '../../api/client'
 import { useAuthStore, isStaff, isSuperAdmin } from '../../store/authStore'
@@ -26,6 +26,7 @@ const NAV = [
     { to: '/jobs', icon: Briefcase, label: 'Find Jobs' },
     { to: '/applications', icon: KanbanSquare, label: 'Applications' },
     { to: '/shares', icon: Share2, label: 'Shared Profiles' },
+    { to: '/interviews', icon: MessagesSquare, label: 'Interviews' },
   ] },
   { section: 'Account', items: [
     { to: '/billing', icon: CreditCard, label: 'Plan & Billing' },
