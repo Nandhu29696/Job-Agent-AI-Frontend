@@ -181,8 +181,26 @@ export const paymentsApi = {
   mine: () => get('/payments/me'),
 }
 
+export const orgsApi = {
+  list: () => get('/orgs/'),
+  create: (d) => post('/orgs/', d),
+  get: (id) => get(`/orgs/${id}`),
+  update: (id, d) => patch(`/orgs/${id}`, d),
+  members: (id) => get(`/orgs/${id}/members`),
+  updateMember: (id, memberId, d) => patch(`/orgs/${id}/members/${memberId}`, d),
+  invites: (id) => get(`/orgs/${id}/invites`),
+  invite: (id, d) => post(`/orgs/${id}/invites`, d),
+  revokeInvite: (id, inviteId) => del(`/orgs/${id}/invites/${inviteId}`),
+  auditLogs: (id, params) => get(`/orgs/${id}/audit-logs`, params),
+  // The invitation token travels in the request body, never in an API URL
+  previewInvite: (token) => post('/orgs/invites/preview', { token }),
+  acceptInvite: (token) => post('/orgs/invites/accept', { token }),
+}
+
 export const adminApi = {
   stats: () => get('/admin/stats'),
+  organizations: (params) => get('/admin/organizations', params),
+  updateOrganization: (id, d) => patch(`/admin/organizations/${id}`, d),
   users: (params) => get('/admin/users', params),
   updateUser: (id, d) => patch(`/admin/users/${id}`, d),
   deleteUser: (id) => del(`/admin/users/${id}`),
