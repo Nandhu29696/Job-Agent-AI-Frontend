@@ -35,6 +35,8 @@ const OrganizationsPage = lazy(() => import('./pages/org/OrganizationsPage'))
 const OrgWorkspacePage = lazy(() => import('./pages/org/OrgWorkspacePage'))
 const AcceptInvitePage = lazy(() => import('./pages/org/AcceptInvitePage'))
 const OrgJobPage = lazy(() => import('./pages/org/OrgJobPage'))
+const OrgCandidatePage = lazy(() => import('./pages/org/OrgCandidates'))
+const SharesPage = lazy(() => import('./pages/SharesPage'))
 
 function RequireAuth({ children }) {
   const status = useAuthStore((s) => s.status)
@@ -95,11 +97,13 @@ export default function App() {
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:id" element={<JobDetailPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/shares" element={<SharesPage />} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/organizations" element={<OrganizationsPage />} />
             <Route path="/org/:orgId" element={<OrgWorkspacePage />} />
             <Route path="/org/:orgId/jobs/:jobId" element={<OrgJobPage />} />
+            <Route path="/org/:orgId/jobs/:jobId/candidates/:candidacyId" element={<OrgCandidatePage />} />
             <Route path="/org-invite" element={<AcceptInvitePage />} />
 
             <Route path="/admin" element={<RequireRole check={isStaff}><AdminOverview /></RequireRole>} />

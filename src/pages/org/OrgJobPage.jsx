@@ -8,6 +8,7 @@ import { notifyError } from '../../lib/notify'
 import { Alert, Button, Field, PageLoader } from '../../components/ui'
 import { canManageMembers } from './orgShared'
 import { JOB_TYPES, JobStatusBadge, SkillsInput } from './OrgJobs'
+import { CandidatesPanel } from './OrgCandidates'
 
 const EMPTY = {
   title: '', location: '', job_type: 'full-time', remote: false, salary_min: '', salary_max: '',
@@ -153,6 +154,8 @@ export default function OrgJobPage() {
           {!isNew && job.posted_at && <span className="text-sm muted">Posted {formatDate(job.posted_at)}</span>}
         </div>
       </div>
+
+      {!isNew && <CandidatesPanel orgId={orgId} job={job} />}
 
       {!manage ? <ReadOnlyJob job={job} /> : (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

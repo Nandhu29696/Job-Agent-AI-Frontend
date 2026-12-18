@@ -93,6 +93,11 @@ const RULES = [
   ['post', /^\/orgs\/\d+\/jobs\/\d+\/assignments$/, () => 'Hiring manager assigned'],
   ['delete', /^\/orgs\/\d+\/jobs\/\d+\/assignments\/\d+$/, () => 'Hiring manager removed from the job'],
 
+  // ── Profile sharing ──────────────────────────────────────────────────────
+  ['post', /^\/sharing\/preview$/, () => null],
+  ['post', /^\/sharing\/$/, (d) => ({ message: `Profile shared with ${d?.company || 'the employer'}`, action: { to: '/shares', label: 'Manage' } })],
+  ['post', /^\/sharing\/\d+\/withdraw$/, (d) => `You stopped sharing with ${d?.company || 'the employer'} — they can no longer see your profile`],
+
   // ── Admin ────────────────────────────────────────────────────────────────
   ['patch', /^\/admin\/organizations\/\d+$/, (d) => (d?.is_active ? 'Organization reactivated' : 'Organization deactivated')],
   ['patch', /^\/admin\/users\/\d+$/, () => 'User updated'],

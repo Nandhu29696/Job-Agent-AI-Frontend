@@ -200,9 +200,20 @@ export const orgsApi = {
   closeJob: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/close`),
   assignManager: (id, jobId, userId) => post(`/orgs/${id}/jobs/${jobId}/assignments`, { user_id: userId }),
   unassignManager: (id, jobId, userId) => del(`/orgs/${id}/jobs/${jobId}/assignments/${userId}`),
+  candidates: (id, jobId) => get(`/orgs/${id}/jobs/${jobId}/candidates`),
+  candidate: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}`),
   // The invitation token travels in the request body, never in an API URL
   previewInvite: (token) => post('/orgs/invites/preview', { token }),
   acceptInvite: (token) => post('/orgs/invites/accept', { token }),
+}
+
+// A candidate's consent to share a resume snapshot with one employer job
+export const sharingApi = {
+  preview: (d) => post('/sharing/preview', d),
+  share: (d) => post('/sharing/', d),
+  mine: () => get('/sharing/'),
+  get: (id) => get(`/sharing/${id}`),
+  withdraw: (id) => post(`/sharing/${id}/withdraw`),
 }
 
 export const adminApi = {

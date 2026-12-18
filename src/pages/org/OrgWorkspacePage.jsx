@@ -180,6 +180,8 @@ const ACTION_LABEL = {
   'job.closed': 'Closed a job',
   'job.manager_assigned': 'Assigned a hiring manager',
   'job.manager_unassigned': 'Removed a hiring manager from a job',
+  'consent.granted': 'Shared their profile for a job',
+  'consent.withdrawn': 'Stopped sharing their profile',
 }
 
 function describe(entry) {
@@ -198,6 +200,7 @@ function describe(entry) {
     case 'admin.org_update': return d.is_active ? 'reactivated' : 'deactivated'
     case 'job.created': case 'job.published': case 'job.closed': return d.title || ''
     case 'job.updated': return (d.fields || []).map((f) => f.replace(/_/g, ' ')).join(', ')
+    case 'consent.granted': return d.replaced ? 'Replaced their earlier shared profile' : ''
     default: return ''
   }
 }
@@ -216,7 +219,7 @@ function ActivityLog({ org }) {
       {data.items.map((e) => (
         <div key={e.id} className="flex items-start gap-3 border-t px-4 py-3 text-sm first:border-t-0 divider">
           <div className="min-w-0 flex-1">
-            <p><span className="font-medium">{e.user_email || 'System'}</span> · {ACTION_LABEL[e.action] || e.action}</p>
+            <p><span className="font-medium">{e.actor === 'candidate' ? 'A candidate' : e.user_email || 'System'}</span> · {ACTION_LABEL[e.action] || e.action}</p>
             {describe(e) && <p className="text-xs muted">{describe(e)}</p>}
           </div>
           <span className="shrink-0 text-xs muted" title={formatDate(e.created_at, { dateStyle: 'medium', timeStyle: 'short' })}>{timeAgo(e.created_at)}</span>
