@@ -76,7 +76,44 @@ const RULES = [
   ['post', /^\/payments\/orders$/, () => null], // checkout window opens
   ['post', /^\/payments\/verify$/, (d) => (d?.item_type === 'pro_plan' ? 'Payment successful — welcome to Pro! 🎉' : 'Payment successful — template unlocked! 🎉')],
 
+  // ── Organizations ────────────────────────────────────────────────────────
+  ['post', /^\/orgs\/$/, (d) => `${d?.name || 'Organization'} created`],
+  ['patch', /^\/orgs\/\d+$/, () => 'Organization renamed'],
+  ['patch', /^\/orgs\/\d+\/members\/\d+$/, (_d, b) =>
+    b.is_active === false ? 'Member removed' : b.is_active === true ? 'Member restored' : 'Role updated'],
+  ['post', /^\/orgs\/\d+\/invites$/, (d) =>
+    d?.email_sent ? `Invitation sent to ${d.invite.email}` : `Invitation created for ${d?.invite?.email}, but the email could not be sent`],
+  ['delete', /^\/orgs\/\d+\/invites\/\d+$/, () => 'Invitation revoked'],
+  ['post', /^\/orgs\/invites\/preview$/, () => null],
+  ['post', /^\/orgs\/invites\/accept$/, (d) => `You joined ${d?.name || 'the organization'}`],
+  ['post', /^\/orgs\/\d+\/jobs$/, () => 'Draft job created'],
+  ['patch', /^\/orgs\/\d+\/jobs\/\d+$/, () => 'Job saved'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/publish$/, () => 'Job published — candidates can now find it'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/close$/, () => 'Job closed — it no longer appears on the job board'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/assignments$/, () => 'Hiring manager assigned'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/assignments\/\d+$/, () => 'Hiring manager removed from the job'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/assessments\/refresh$/, (d) =>
+    (d?.updated ? `Updated ${d.updated} ${d.updated === 1 ? 'result' : 'results'} to the current requirements` : 'All results are already up to date')],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate shortlisted'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/shortlist$/, () => 'Candidate moved back to review'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview$/, () => 'Interview invitation sent'],
+  ['delete', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview$/, () => 'Interview invitation cancelled'],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview\/evaluation\/retry$/, (d) =>
+    (d?.evaluation?.status === 'ok' ? 'AI feedback is ready' : 'AI feedback is still unavailable — you can review the answers yourself or try again later')],
+  ['post', /^\/orgs\/\d+\/jobs\/\d+\/candidates\/\d+\/interview\/review$/, () => 'Interview marked as reviewed'],
+
+  // ── Profile sharing ──────────────────────────────────────────────────────
+  ['post', /^\/sharing\/preview$/, () => null],
+  ['post', /^\/sharing\/$/, (d) => ({ message: `Profile shared with ${d?.company || 'the employer'}`, action: { to: '/shares', label: 'Manage' } })],
+  ['post', /^\/sharing\/\d+\/withdraw$/, (d) => `You stopped sharing with ${d?.company || 'the employer'} — they can no longer see your profile`],
+
+  // ── Interviews (candidate) ───────────────────────────────────────────────
+  ['post', /^\/interviews\/\d+\/start$/, () => null],
+  ['put', /^\/interviews\/\d+\/answers\/[\w-]+$/, () => null], // autosave stays quiet
+  ['post', /^\/interviews\/\d+\/finish$/, () => 'Interview submitted — thank you! The hiring team will be in touch.'],
+
   // ── Admin ────────────────────────────────────────────────────────────────
+  ['patch', /^\/admin\/organizations\/\d+$/, (d) => (d?.is_active ? 'Organization reactivated' : 'Organization deactivated')],
   ['patch', /^\/admin\/users\/\d+$/, () => 'User updated'],
   ['delete', /^\/admin\/users\/\d+$/, () => 'User deleted'],
   ['post', /^\/admin\/users\/\d+\/force-logout$/, () => 'User signed out from all devices'],

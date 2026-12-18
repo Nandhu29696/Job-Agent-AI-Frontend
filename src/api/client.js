@@ -181,8 +181,71 @@ export const paymentsApi = {
   mine: () => get('/payments/me'),
 }
 
+export const orgsApi = {
+  list: () => get('/orgs/'),
+  create: (d) => post('/orgs/', d),
+  get: (id) => get(`/orgs/${id}`),
+  update: (id, d) => patch(`/orgs/${id}`, d),
+  members: (id) => get(`/orgs/${id}/members`),
+  updateMember: (id, memberId, d) => patch(`/orgs/${id}/members/${memberId}`, d),
+  invites: (id) => get(`/orgs/${id}/invites`),
+  invite: (id, d) => post(`/orgs/${id}/invites`, d),
+  revokeInvite: (id, inviteId) => del(`/orgs/${id}/invites/${inviteId}`),
+  auditLogs: (id, params) => get(`/orgs/${id}/audit-logs`, params),
+  jobs: (id, params) => get(`/orgs/${id}/jobs`, params),
+  createJob: (id, d) => post(`/orgs/${id}/jobs`, d),
+  getJob: (id, jobId) => get(`/orgs/${id}/jobs/${jobId}`),
+  updateJob: (id, jobId, d) => patch(`/orgs/${id}/jobs/${jobId}`, d),
+  publishJob: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/publish`),
+  closeJob: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/close`),
+  assignManager: (id, jobId, userId) => post(`/orgs/${id}/jobs/${jobId}/assignments`, { user_id: userId }),
+  unassignManager: (id, jobId, userId) => del(`/orgs/${id}/jobs/${jobId}/assignments/${userId}`),
+  // Filters only narrow the view; repeated `skill` params, as FastAPI expects
+  candidates: (id, jobId, filters = {}) => {
+    const q = new URLSearchParams()
+    Object.entries(filters).forEach(([k, v]) => {
+      if (Array.isArray(v)) v.forEach((x) => q.append(k, x))
+      else if (v !== '' && v != null && v !== false) q.append(k, v)
+    })
+    const qs = q.toString()
+    return get(`/orgs/${id}/jobs/${jobId}/candidates${qs ? `?${qs}` : ''}`)
+  },
+  refreshAssessments: (id, jobId) => post(`/orgs/${id}/jobs/${jobId}/assessments/refresh`),
+  shortlist: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
+  undoShortlist: (id, jobId, candidacyId) => del(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/shortlist`),
+  interview: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  inviteInterview: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  cancelInterview: (id, jobId, candidacyId) => del(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview`),
+  retryEvaluation: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview/evaluation/retry`),
+  reviewInterview: (id, jobId, candidacyId) => post(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}/interview/review`),
+  candidate: (id, jobId, candidacyId) => get(`/orgs/${id}/jobs/${jobId}/candidates/${candidacyId}`),
+  // The invitation token travels in the request body, never in an API URL
+  previewInvite: (token) => post('/orgs/invites/preview', { token }),
+  acceptInvite: (token) => post('/orgs/invites/accept', { token }),
+}
+
+// A candidate's consent to share a resume snapshot with one employer job
+export const sharingApi = {
+  preview: (d) => post('/sharing/preview', d),
+  share: (d) => post('/sharing/', d),
+  mine: () => get('/sharing/'),
+  get: (id) => get(`/sharing/${id}`),
+  withdraw: (id) => post(`/sharing/${id}/withdraw`),
+}
+
+// The candidate's own L1 interviews; the AI evaluation is never returned here
+export const interviewsApi = {
+  list: () => get('/interviews/'),
+  get: (id) => get(`/interviews/${id}`),
+  start: (id, version) => post(`/interviews/${id}/start`, { accept_disclosure: true, disclosure_version: version }),
+  answer: (id, questionId, text) => put(`/interviews/${id}/answers/${questionId}`, { text }),
+  finish: (id) => post(`/interviews/${id}/finish`),
+}
+
 export const adminApi = {
   stats: () => get('/admin/stats'),
+  organizations: (params) => get('/admin/organizations', params),
+  updateOrganization: (id, d) => patch(`/admin/organizations/${id}`, d),
   users: (params) => get('/admin/users', params),
   updateUser: (id, d) => patch(`/admin/users/${id}`, d),
   deleteUser: (id) => del(`/admin/users/${id}`),

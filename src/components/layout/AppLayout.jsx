@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   LayoutDashboard, Bot, FileText, LayoutTemplate, Gauge, Mail, Briefcase, KanbanSquare, CreditCard,
   UserCircle, Shield, Users, ScrollText, Settings, Wallet, Menu, X, LogOut, Crown, Sparkles, ChevronDown,
-  BriefcaseBusiness,
+  BriefcaseBusiness, Building2, Share2, MessagesSquare,
 } from 'lucide-react'
-import { authApi } from '../../api/client'
+import { authApi, orgsApi } from '../../api/client'
 import { useAuthStore, isStaff, isSuperAdmin } from '../../store/authStore'
 import { cn } from '../../lib/utils'
 import { ErrorBoundary, Logo, ThemeToggle } from '../ui'
@@ -25,6 +25,8 @@ const NAV = [
   { section: 'Jobs', items: [
     { to: '/jobs', icon: Briefcase, label: 'Find Jobs' },
     { to: '/applications', icon: KanbanSquare, label: 'Applications' },
+    { to: '/shares', icon: Share2, label: 'Shared Profiles' },
+    { to: '/interviews', icon: MessagesSquare, label: 'Interviews' },
   ] },
   { section: 'Account', items: [
     { to: '/billing', icon: CreditCard, label: 'Plan & Billing' },
@@ -39,6 +41,7 @@ const ADMIN_NAV = [
   { to: '/admin/templates', icon: LayoutTemplate, label: 'Templates', super: true },
   { to: '/admin/payments', icon: Wallet, label: 'Payments', super: true },
   { to: '/admin/audit-logs', icon: ScrollText, label: 'Audit Logs', super: true },
+  { to: '/admin/organizations', icon: Building2, label: 'Organizations', super: true },
   { to: '/admin/settings', icon: Settings, label: 'Settings', super: true },
 ]
 
@@ -68,6 +71,22 @@ function NavItem({ item, onNavigate }) {
   )
 }
 
+/** Recruiting workspaces the user belongs to; access is decided by the server. */
+function RecruitingNav({ onNavigate }) {
+  const { data: orgs = [] } = useQuery({ queryKey: ['orgs'], queryFn: orgsApi.list, staleTime: 60_000 })
+  return (
+    <div>
+      <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Recruiting</p>
+      <div className="space-y-0.5">
+        <NavItem item={{ to: '/organizations', icon: Building2, label: 'Organizations', end: true }} onNavigate={onNavigate} />
+        {orgs.filter((o) => o.is_active).map((o) => (
+          <NavItem key={o.id} item={{ to: `/org/${o.id}`, icon: Users, label: o.name }} onNavigate={onNavigate} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function SidebarContent({ onNavigate }) {
   const user = useAuthStore((s) => s.user)
   const adminItems = ADMIN_NAV.filter((i) => !i.super || isSuperAdmin(user))
@@ -78,14 +97,17 @@ function SidebarContent({ onNavigate }) {
       </div>
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 scroll-thin">
         {NAV.map((group, i) => (
-          <div key={i}>
-            {group.section && (
-              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.section}</p>
-            )}
-            <div className="space-y-0.5">
-              {group.items.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
+          <Fragment key={i}>
+            <div>
+              {group.section && (
+                <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.section}</p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => <NavItem key={item.to} item={item} onNavigate={onNavigate} />)}
+              </div>
             </div>
-          </div>
+            {group.section === 'Jobs' && <RecruitingNav onNavigate={onNavigate} />}
+          </Fragment>
         ))}
         {isStaff(user) && (
           <div>

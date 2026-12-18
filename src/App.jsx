@@ -30,6 +30,15 @@ const AdminTemplates = lazy(() => import('./pages/admin/AdminTemplates'))
 const AdminPayments = lazy(() => import('./pages/admin/AdminPayments'))
 const AdminAuditLogs = lazy(() => import('./pages/admin/AdminAuditLogs'))
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
+const AdminOrganizations = lazy(() => import('./pages/admin/AdminOrganizations'))
+const OrganizationsPage = lazy(() => import('./pages/org/OrganizationsPage'))
+const OrgWorkspacePage = lazy(() => import('./pages/org/OrgWorkspacePage'))
+const AcceptInvitePage = lazy(() => import('./pages/org/AcceptInvitePage'))
+const OrgJobPage = lazy(() => import('./pages/org/OrgJobPage'))
+const OrgCandidatePage = lazy(() => import('./pages/org/OrgCandidates'))
+const SharesPage = lazy(() => import('./pages/SharesPage'))
+const InterviewsPage = lazy(() => import('./pages/interviews/InterviewsPage'))
+const InterviewPage = lazy(() => import('./pages/interviews/InterviewPage'))
 
 function RequireAuth({ children }) {
   const status = useAuthStore((s) => s.status)
@@ -90,8 +99,16 @@ export default function App() {
             <Route path="/jobs" element={<JobsPage />} />
             <Route path="/jobs/:id" element={<JobDetailPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/shares" element={<SharesPage />} />
+            <Route path="/interviews" element={<InterviewsPage />} />
+            <Route path="/interviews/:id" element={<InterviewPage />} />
             <Route path="/billing" element={<BillingPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/organizations" element={<OrganizationsPage />} />
+            <Route path="/org/:orgId" element={<OrgWorkspacePage />} />
+            <Route path="/org/:orgId/jobs/:jobId" element={<OrgJobPage />} />
+            <Route path="/org/:orgId/jobs/:jobId/candidates/:candidacyId" element={<OrgCandidatePage />} />
+            <Route path="/org-invite" element={<AcceptInvitePage />} />
 
             <Route path="/admin" element={<RequireRole check={isStaff}><AdminOverview /></RequireRole>} />
             <Route path="/admin/jobs" element={<RequireRole check={isStaff}><AdminJobs /></RequireRole>} />
@@ -100,6 +117,7 @@ export default function App() {
             <Route path="/admin/payments" element={<RequireRole check={isSuperAdmin}><AdminPayments /></RequireRole>} />
             <Route path="/admin/audit-logs" element={<RequireRole check={isSuperAdmin}><AdminAuditLogs /></RequireRole>} />
             <Route path="/admin/settings" element={<RequireRole check={isSuperAdmin}><AdminSettings /></RequireRole>} />
+            <Route path="/admin/organizations" element={<RequireRole check={isSuperAdmin}><AdminOrganizations /></RequireRole>} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
